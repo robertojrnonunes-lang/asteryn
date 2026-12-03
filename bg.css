@@ -1,0 +1,39 @@
+/* ASTERYN · fundo vivo + satélites do emblema */
+.bg-world {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+}
+
+/* ícones de jogo orbitando o A grande */
+.emblem-sats {
+  position: absolute; inset: 0; pointer-events: none; container-type: size;
+  animation: satSpin 46s linear infinite;
+}
+.hero.is-play .emblem-sats { animation-duration: 18s; }
+.emblem-sats .sat {
+  position: absolute; left: 50%; top: 50%; width: 0; height: 0;
+  transform: rotate(calc(var(--i) * (360deg / var(--n)))) translateY(-180px);
+  transform: rotate(calc(var(--i) * (360deg / var(--n)))) translateY(-41cqw);
+}
+.emblem-sats .sat svg {
+  display: block; width: 22px; height: 22px; max-width: none; margin: -11px 0 0 -11px; color: #7FE3FF; opacity: 0.55;
+  filter: drop-shadow(0 0 6px rgba(127, 227, 255, 0.7));
+  animation: satCounter 46s linear infinite, satPulse 3.4s ease-in-out infinite;
+  animation-delay: 0s, calc(var(--i) * -0.6s);
+}
+.hero.is-play .emblem-sats .sat svg { animation-duration: 18s, 1.6s; opacity: 0.95; }
+@keyframes satSpin { to { transform: rotate(360deg); } }
+@keyframes satCounter { to { transform: rotate(-360deg); } }
+@keyframes satPulse { 50% { scale: 1.25; } }
+
+/* título e selos ganham um brilho que anda */
+.hero-tagline .grad-text { background-size: 200% 100%; animation: bgSheen 4s linear infinite; }
+@keyframes bgSheen { to { background-position: -200% 0; } }
+
+/* cartões acendem um pouco mais ao passar o mouse/dedo */
+.member-card, .training-card { transition: box-shadow 0.3s ease, border-color 0.3s ease; }
+.member-card:hover, .training-card:hover { box-shadow: 0 0 0 1px rgba(127, 227, 255, 0.35), 0 10px 40px rgba(46, 139, 255, 0.25); }
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-world, .emblem-sats { display: none; }
+  .hero-tagline .grad-text { animation: none; }
+}
