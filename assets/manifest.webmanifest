@@ -1,0 +1,14 @@
+{
+  "name": "ΛSTΞRYN — Guilda de Free Fire",
+  "short_name": "ΛSTΞRYN",
+  "description": "Guilda competitiva de Free Fire: agenda, elenco, ranking e regulamento.",
+  "start_url": "../index.html",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#050A12",
+  "theme_color": "#050A12",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "img/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
