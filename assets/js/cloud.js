@@ -50,7 +50,13 @@
     const token = anon ? null : await freshToken();
     return call(`${BASE}/rest/v1/${path}`, {
       method,
-      headers: { apikey: KEY, Authorization: `Bearer ${token || KEY}`, 'Content-Type': 'application/json', ...(prefer ? { Prefer: prefer } : {}) },
+      headers: {
+        apikey: KEY,
+        // chaves novas (sb_publishable_...) não são JWT: só enviam Authorization quando há login
+        ...(token || KEY.startsWith('eyJ') ? { Authorization: `Bearer ${token || KEY}` } : {}),
+        'Content-Type': 'application/json',
+        ...(prefer ? { Prefer: prefer } : {})
+      },
       body: body === undefined ? undefined : JSON.stringify(body)
     });
   }
@@ -63,9 +69,12 @@
     if (m.includes('not confirmed')) return 'Confirme seu e-mail antes de entrar (veja sua caixa de entrada).';
     if (m.includes('already in team')) return 'Você já está em um time.';
     if (m.includes('invalid code')) return 'Código de convite inválido.';
+    if (m.includes('confirmation email')) return 'O Supabase não conseguiu enviar o e-mail de confirmação. Desligue "Confirm email" em Authentication → Sign In / Providers → Email.';
+    if (m.includes('database error')) return 'O banco não aceitou o cadastro. Rode o schema.sql de novo no SQL Editor do Supabase.';
+    if (m.includes('signups not allowed') || m.includes('signup is disabled')) return 'Cadastros estão desligados no Supabase (Authentication → Sign In / Providers).';
     if (e.status === 429) return 'Muitas tentativas. Espere um pouco e tente de novo.';
     if (e.status === 409 || e.code === '23505') return 'Esse time já está inscrito neste X3.';
-    return 'Algo deu errado. Tente de novo.';
+    return `Algo deu errado (${e.status || 'sem conexão'}: ${String(e.message || '').slice(0, 140)}).`;
   };
 
   async function refreshCounts() {
