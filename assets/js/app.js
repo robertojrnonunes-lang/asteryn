@@ -42,8 +42,22 @@
     results: 'asteryn.results.v1'
   };
 
+  /* Dados publicados (data/config.json) — base para todos os visitantes */
+  let remote = {};
+  const cloudMode = !!(window.ASTERYN_CONFIG && window.ASTERYN_CONFIG.supabaseUrl && window.ASTERYN_CONFIG.supabaseAnonKey);
+  let cloudCounts = {};
+  const hooks = () => window.ASTERYN_HOOKS || {};
+  const CLOUD_FIELDS = {
+    [KEYS.site]: 'site', [KEYS.roster]: 'roster', [KEYS.examples]: 'examples',
+    [KEYS.scrims]: 'scrims', [KEYS.results]: 'results'
+  };
+
   const store = {
     get(key, fallback) {
+      if (cloudMode && CLOUD_FIELDS[key]) {
+        const value = remote[CLOUD_FIELDS[key]];
+        return value === undefined ? fallback : value;
+      }
       try {
         const raw = localStorage.getItem(key);
         return raw ? JSON.parse(raw) : fallback;
@@ -52,6 +66,11 @@
       }
     },
     set(key, value) {
+      if (cloudMode && CLOUD_FIELDS[key]) {
+        remote[CLOUD_FIELDS[key]] = value;
+        if (hooks().persist) hooks().persist();
+        return true;
+      }
       try {
         localStorage.setItem(key, JSON.stringify(value));
         return true;
@@ -60,6 +79,11 @@
       }
     },
     remove(key) {
+      if (cloudMode && CLOUD_FIELDS[key]) {
+        delete remote[CLOUD_FIELDS[key]];
+        if (hooks().persist) hooks().persist();
+        return;
+      }
       try { localStorage.removeItem(key); } catch (error) { /* noop */ }
     }
   };
@@ -69,7 +93,7 @@
      ========================================================= */
   const DEFAULT_SCRIMS = [
     {
-      id: 's1', type: 'internal', category: 'x3', title: 'Copa Interna · Quartas',
+      id: 's1', type: 'internal', category: 'camp', title: 'Copa Interna · Quartas',
       date: '2026-12-04', time: '20:00', map: 'Bermuda', format: '4v4 · Bo3',
       slots: 8, filled: 6, status: 'open', prize: '200 diamantes'
     },
@@ -84,7 +108,7 @@
       slots: 8, filled: 4, status: 'open', prize: 'Treino livre'
     },
     {
-      id: 's3', type: 'internal', category: 'x3', title: 'Scrim Noturna · Grupo A',
+      id: 's3', type: 'internal', category: 'x4', title: 'Scrim X4 · Grupo A',
       date: '2026-12-09', time: '22:00', map: 'Kalahari', format: '4v4 · Bo3',
       slots: 8, filled: 3, status: 'open', prize: 'Treino oficial'
     },
@@ -99,12 +123,12 @@
       slots: 2, filled: 1, status: 'open', prize: 'A confirmar'
     },
     {
-      id: 's5', type: 'internal', category: 'x3', title: 'Copa Interna · Semifinais',
+      id: 's5', type: 'internal', category: 'camp', title: 'Copa Interna · Semifinais',
       date: '2026-12-14', time: '20:00', map: 'Alcatraz', format: '4v4 · Bo5',
       slots: 4, filled: 2, status: 'open', prize: '500 diamantes'
     },
     {
-      id: 's6', type: 'external', category: 'x3', title: 'Treino vs PHANTOM', opponent: 'PHANTOM',
+      id: 's6', type: 'external', category: 'duo', title: '2v2 vs PHANTOM', opponent: 'PHANTOM',
       date: '2026-12-18', time: '21:00', map: 'Nexterra', format: '4v4 · Bo5',
       slots: 2, filled: 2, status: 'confirmed', prize: 'Scrim fechado'
     }
@@ -121,7 +145,7 @@
     trainingHours: 'Livre o dia todo',
     trainingTypes: 'Internos e externos',
     language: 'PT-BR',
-    focus: 'X3 · 4v4 · Campeonatos',
+    focus: 'X3 · X4 · 2v2 · Campeonatos',
     founder: 'Kael',
     founderRole: 'Fundador & IGL',
     wins: '312',
@@ -175,23 +199,38 @@
     { id: 'r4', date: '2026-11-21', a: 'ΛSTΞRYN', b: 'PHANTOM', sa: 3, sb: 2, mvp: 'Kael' }
   ];
 
+  const MODES = { x3: 'X3', x4: 'X4', duo: '2v2', camp: 'Campeonato', training: 'Treino' };
+
   const ROLES = { igl: 'IGL', rusher: 'Rusher', suporte: 'Suporte', sniper: 'Sniper', coach: 'Coach' };
   const STATUSES = { on: 'ON', away: 'AUS', staff: 'STAFF' };
 
-  const getSite = () => ({ ...DEFAULT_SITE, ...store.get(KEYS.site, {}) });
+  const objOr = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? value : {});
+  const getSite = () => ({ ...DEFAULT_SITE, ...objOr(remote.site), ...store.get(KEYS.site, {}) });
   const getRoster = () => {
     const stored = store.get(KEYS.roster, null);
-    return Array.isArray(stored) ? stored : DEFAULT_ROSTER;
+    if (Array.isArray(stored)) return stored;
+    return Array.isArray(remote.roster) ? remote.roster : DEFAULT_ROSTER;
   };
 
-  const getCustomScrims = () => store.get(KEYS.scrims, []);
-  const getExamples = () => ({ scrims: [], results: [], bracket: false, ...store.get(KEYS.examples, {}) });
+  const getCustomScrims = () => {
+    const stored = store.get(KEYS.scrims, null);
+    if (Array.isArray(stored)) return stored;
+    return Array.isArray(remote.scrims) ? remote.scrims : [];
+  };
+  const getExamples = () => ({
+    scrims: [], results: [], bracket: false,
+    ...(store.get(KEYS.examples, null) || objOr(remote.examples))
+  });
   const setExamples = (value) => store.set(KEYS.examples, value);
   const getScrims = () => {
     const hidden = getExamples().scrims;
     return [...DEFAULT_SCRIMS.filter((scrim) => !hidden.includes(scrim.id)), ...getCustomScrims()];
   };
-  const getCustomResults = () => store.get(KEYS.results, []);
+  const getCustomResults = () => {
+    const stored = store.get(KEYS.results, null);
+    if (Array.isArray(stored)) return stored;
+    return Array.isArray(remote.results) ? remote.results : [];
+  };
   const getResults = () => {
     const hidden = getExamples().results;
     return [...DEFAULT_RESULTS.filter((item) => !hidden.includes(item.id)), ...getCustomResults()]
@@ -227,7 +266,9 @@
   const getRegs = () => store.get(KEYS.regs, []);
   const getChallenges = () => store.get(KEYS.challenges, []);
 
-  const regCount = (scrimId) => getRegs().filter((reg) => reg.scrimId === scrimId).length;
+  const regCount = (scrimId) => (cloudMode
+    ? (cloudCounts[scrimId] || 0)
+    : getRegs().filter((reg) => reg.scrimId === scrimId).length);
   const filledCount = (scrim) => Math.min(scrim.slots, (scrim.filled || 0) + regCount(scrim.id));
 
   const statusLabel = (scrim) => {
@@ -532,6 +573,7 @@
   function scrimCard(scrim, index = 0) {
     const isExternal = scrim.type === 'external';
     const isTraining = scrim.category === 'training';
+    const mode = MODES[scrim.category] ? scrim.category : 'x3';
     const filled = filledCount(scrim);
     const remaining = Math.max(0, scrim.slots - filled);
     const percent = Math.min(100, Math.round((filled / scrim.slots) * 100));
@@ -551,11 +593,11 @@
     }
 
     return `
-      <article class="scrim-card" data-type="${scrim.type}" data-category="${isTraining ? 'training' : 'x3'}" data-tilt style="--d:${Math.min(index, 8) * 0.04}s">
+      <article class="scrim-card" data-type="${scrim.type}" data-category="${mode}" data-tilt style="--d:${Math.min(index, 8) * 0.04}s">
         <div class="scrim-top">
           <div class="scrim-badges">
             <span class="badge badge--${scrim.type}">${isExternal ? 'Externo' : 'Interno'}</span>
-            ${isTraining ? '<span class="badge badge--training">Treino</span>' : ''}
+            <span class="badge ${mode === 'training' ? 'badge--training' : `badge--mode badge--${mode}`}">${MODES[mode]}</span>
           </div>
           <span class="status-pill status-pill--${scrim.status}">
             ${scrim.status === 'live' ? '<span class="pulse-dot"></span>' : ''}${statusLabel(scrim)}
@@ -595,8 +637,8 @@
     const list = getScrims()
       .filter((scrim) => {
         if (scrimFilter === 'all') return true;
-        if (scrimFilter === 'training') return scrim.category === 'training';
-        return scrim.category !== 'training' && scrim.type === scrimFilter;
+        if (scrimFilter === 'internal' || scrimFilter === 'external') return scrim.type === scrimFilter;
+        return (MODES[scrim.category] ? scrim.category : 'x3') === scrimFilter;
       })
       .sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`));
 
@@ -652,7 +694,7 @@
     const form = $('#signupForm');
     if (!form) return;
 
-    form.addEventListener('submit', (event) => {
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (!form.reportValidity()) return;
 
@@ -668,25 +710,30 @@
         return;
       }
 
-      const regs = getRegs();
       const team = String(data.team || '').trim();
-      const duplicated = regs.some((reg) => reg.scrimId === scrim.id && reg.team.toLowerCase() === team.toLowerCase());
-      if (duplicated) {
-        toast('Esse time já está inscrito neste X3.', true);
-        return;
-      }
-
-      regs.push({
-        id: `r${Date.now()}`,
-        scrimId: scrim.id,
+      const row = {
         team,
         captain: String(data.captain || '').trim(),
         uid: String(data.uid || '').trim(),
         contact: String(data.contact || '').trim(),
-        lineup: String(data.lineup || '').trim(),
-        createdAt: new Date().toISOString()
-      });
-      store.set(KEYS.regs, regs);
+        lineup: String(data.lineup || '').trim()
+      };
+      if (cloudMode) {
+        const result = hooks().submit ? await hooks().submit('registrations', { scrim_id: scrim.id, ...row }) : { ok: false, message: 'Serviço indisponível.' };
+        if (!result.ok) {
+          toast(result.message, true);
+          return;
+        }
+      } else {
+        const regs = getRegs();
+        const duplicated = regs.some((reg) => reg.scrimId === scrim.id && reg.team.toLowerCase() === team.toLowerCase());
+        if (duplicated) {
+          toast('Esse time já está inscrito neste X3.', true);
+          return;
+        }
+        regs.push({ id: `r${Date.now()}`, scrimId: scrim.id, ...row, createdAt: new Date().toISOString() });
+        store.set(KEYS.regs, regs);
+      }
 
       renderScrims();
       populateSignupSelect();
@@ -705,24 +752,31 @@
     const form = $('#challengeForm');
     if (!form) return;
 
-    form.addEventListener('submit', (event) => {
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (!form.reportValidity()) return;
 
       const data = Object.fromEntries(new FormData(form).entries());
-      const challenges = getChallenges();
-      challenges.push({
-        id: `c${Date.now()}`,
+      const row = {
         guild: String(data.guild || '').trim(),
         tag: String(data.tag || '').trim().toUpperCase(),
         captain: String(data.captain || '').trim(),
         contact: String(data.contact || '').trim(),
         date: data.date,
         format: data.format,
-        message: String(data.message || '').trim(),
-        createdAt: new Date().toISOString()
-      });
-      store.set(KEYS.challenges, challenges);
+        message: String(data.message || '').trim()
+      };
+      if (cloudMode) {
+        const result = hooks().submit ? await hooks().submit('challenges', row) : { ok: false, message: 'Serviço indisponível.' };
+        if (!result.ok) {
+          toast(result.message, true);
+          return;
+        }
+      } else {
+        const challenges = getChallenges();
+        challenges.push({ id: `c${Date.now()}`, ...row, createdAt: new Date().toISOString() });
+        store.set(KEYS.challenges, challenges);
+      }
 
       renderOrganizer();
       form.reset();
@@ -762,7 +816,7 @@
           <div class="organizer-item">
             <div>
               <strong>${esc(scrim.title)}</strong>
-              <small>${scrim.category === 'training' ? 'Treino' : 'X3'} · ${scrim.type === 'external' ? 'Externo' : 'Interno'} · ${longDate(scrim.date)} · ${esc(scrim.time)}${scrim.custom ? '' : ' · exemplo'}</small>
+              <small>${MODES[scrim.category] || 'X3'} · ${scrim.type === 'external' ? 'Externo' : 'Interno'} · ${longDate(scrim.date)} · ${esc(scrim.time)}${scrim.custom ? '' : ' · exemplo'}</small>
             </div>
             <button class="icon-btn" data-del-scrim="${scrim.id}" aria-label="Remover ${esc(scrim.title)}">
               <svg class="icon"><use href="#i-close"/></svg>
@@ -809,6 +863,7 @@
             </div>`).join('')
         : '<p class="organizer-empty">Nenhum resultado registrado.</p>';
     }
+    if (cloudMode) window.dispatchEvent(new CustomEvent('asteryn:admin-lists'));
   }
 
   function renderResults() {
@@ -919,7 +974,7 @@
       custom.push({
         id: `c${Date.now()}`,
         type: data.type,
-        category: data.category === 'training' ? 'training' : 'x3',
+        category: MODES[data.category] ? data.category : 'x3',
         title: String(data.title || '').trim(),
         opponent: isExternal ? String(data.opponent || '').trim() : '',
         date: data.date,
@@ -1237,7 +1292,7 @@
   }
 
   function resetEditor() {
-    const confirmed = window.confirm('Restaurar as informações e o elenco padrão? Suas personalizações locais serão apagadas.');
+    const confirmed = window.confirm('Voltar para as informações publicadas (ou o padrão, se nada foi publicado)? Suas alterações não publicadas serão apagadas.');
     if (!confirmed) return;
     store.remove(KEYS.site);
     store.remove(KEYS.roster);
@@ -1246,6 +1301,148 @@
     populateEditor();
     refreshAll();
     toast('Informações padrão restauradas.');
+  }
+
+  /* =========================================================
+     Publicar para todos (grava data/config.json no GitHub)
+     ========================================================= */
+  const TOKEN_KEY = 'asteryn.token.v1';
+
+  const buildConfig = () => ({
+    version: 1,
+    updatedAt: new Date().toISOString(),
+    site: getSite(),
+    roster: getRoster(),
+    examples: getExamples(),
+    scrims: getCustomScrims(),
+    results: getCustomResults()
+  });
+
+  const guessRepo = () => {
+    const match = location.hostname.match(/^([^.]+)\.github\.io$/i);
+    const repo = location.pathname.split('/').filter(Boolean)[0];
+    if (match && repo && !repo.includes('.')) return `${match[1]}/${repo}`;
+    return '';
+  };
+
+  const setPubStatus = (message, isError = false) => {
+    const status = $('#pubStatus');
+    if (!status) return;
+    status.textContent = message;
+    status.classList.toggle('is-error', isError);
+  };
+
+  async function publishConfig() {
+    const repoField = $('#pubRepo');
+    const tokenField = $('#pubToken');
+    const button = $('#publishBtn');
+    const repo = String(repoField.value || '').trim();
+    const token = String(tokenField.value || '').trim();
+
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) {
+      setPubStatus('Informe o repositório no formato usuario/nome (ex.: robertojrnunes-lang/asteryn).', true);
+      repoField.focus();
+      return;
+    }
+    if (!token) {
+      setPubStatus('Cole o token do GitHub. O passo a passo está logo abaixo.', true);
+      tokenField.focus();
+      return;
+    }
+
+    const remember = $('#pubRemember');
+    if (remember && remember.checked) store.set(TOKEN_KEY, token); else store.remove(TOKEN_KEY);
+    store.set(`${TOKEN_KEY}.repo`, repo);
+
+    const api = `https://api.github.com/repos/${repo}/contents/data/config.json`;
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28'
+    };
+
+    button.disabled = true;
+    setPubStatus('Publicando…');
+    try {
+      let sha;
+      const current = await fetch(api, { headers });
+      if (current.ok) {
+        sha = (await current.json()).sha;
+      } else if (current.status !== 404) {
+        throw Object.assign(new Error('read'), { status: current.status });
+      }
+
+      const bytes = new TextEncoder().encode(JSON.stringify(buildConfig(), null, 2));
+      let binary = '';
+      bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
+
+      const response = await fetch(api, {
+        method: 'PUT',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: 'Atualizar dados do site', content: btoa(binary), ...(sha ? { sha } : {}) })
+      });
+      if (!response.ok) throw Object.assign(new Error('write'), { status: response.status });
+
+      setPubStatus('Publicado! O site de todos atualiza em cerca de 1 minuto (pode precisar atualizar a página).');
+      toast('Publicado para todos!');
+      celebrate();
+    } catch (error) {
+      const status = error.status;
+      let message = 'Não foi possível publicar. Verifique sua conexão e tente de novo.';
+      if (status === 401) message = 'Token inválido ou expirado. Gere um novo token.';
+      else if (status === 403 || status === 404) message = 'Sem permissão ou repositório errado. Confira o nome do repositório e se o token tem "Contents: Read and write" nele.';
+      else if (status === 409 || status === 422) message = 'Conflito ao gravar. Tente publicar de novo.';
+      setPubStatus(message, true);
+      toast('Falha ao publicar.', true);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function downloadConfig() {
+    const blob = new Blob([JSON.stringify(buildConfig(), null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'config.json';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1200);
+    setPubStatus('config.json baixado. Para publicar manualmente, envie-o para uma pasta chamada "data" no repositório.');
+  }
+
+  function initPublish() {
+    const repoField = $('#pubRepo');
+    const tokenField = $('#pubToken');
+    if (!repoField || !tokenField) return;
+    repoField.value = store.get(`${TOKEN_KEY}.repo`, '') || guessRepo();
+    const saved = store.get(TOKEN_KEY, '');
+    if (saved) {
+      tokenField.value = saved;
+      const remember = $('#pubRemember');
+      if (remember) remember.checked = true;
+    }
+    $('#publishBtn').addEventListener('click', publishConfig);
+    $('#downloadConfigBtn').addEventListener('click', downloadConfig);
+    [repoField, tokenField].forEach((field) => {
+      field.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') { event.preventDefault(); publishConfig(); }
+      });
+    });
+  }
+
+  async function loadRemoteConfig() {
+    if (location.protocol === 'file:') return;
+    try {
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 4000);
+      const response = await fetch(`data/config.json?v=${Date.now()}`, { cache: 'no-store', signal: controller.signal });
+      window.clearTimeout(timer);
+      if (!response.ok) return;
+      const data = await response.json();
+      if (data && typeof data === 'object' && !Array.isArray(data)) remote = data;
+    } catch (error) { /* sem config publicada: usa o padrão */ }
   }
 
   function startFromScratch() {
@@ -1324,24 +1521,31 @@
     const form = $('#joinForm');
     if (!form) return;
 
-    form.addEventListener('submit', (event) => {
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (!form.reportValidity()) return;
 
       const data = Object.fromEntries(new FormData(form).entries());
       const joins = store.get(KEYS.joins, []);
-      joins.push({
-        id: `j${Date.now()}`,
+      const row = {
         nick: String(data.nick || '').trim(),
         uid: String(data.uid || '').trim(),
         role: data.role,
         rank: data.rank,
         discord: String(data.discord || '').trim(),
         avail: data.avail,
-        why: String(data.why || '').trim(),
-        createdAt: new Date().toISOString()
-      });
-      store.set(KEYS.joins, joins);
+        why: String(data.why || '').trim()
+      };
+      if (cloudMode) {
+        const result = hooks().submit ? await hooks().submit('joins', row) : { ok: false, message: 'Serviço indisponível.' };
+        if (!result.ok) {
+          toast(result.message, true);
+          return;
+        }
+      } else {
+        joins.push({ id: `j${Date.now()}`, ...row, createdAt: new Date().toISOString() });
+        store.set(KEYS.joins, joins);
+      }
 
       form.reset();
       toast('Candidatura enviada! Fique de olho no Discord em até 48h.');
@@ -1379,11 +1583,11 @@
   const buildRules = () => {
     const site = getSite();
     const c = contactInfo(site);
-    return `ΛSTΞRYN — REGULAMENTO X3 4V4 (v2026.1)
+    return `ΛSTΞRYN — REGULAMENTO — X3, X4, 2V2 E CAMPEONATOS (v2026.1)
 Atualizado em 01/12/2026
 
 1. FORMATO
-Sala personalizada, 4 jogadores por time (1 reserva permitido), rounds de eliminação.
+Sala personalizada, jogadores por time conforme o modo (X3, X4 ou 2v2; 1 reserva permitido), rounds de eliminação.
 Série Bo3 (melhor de 3) ou Bo5 (melhor de 5), definida no agendamento.
 Mapa e horário confirmados com 24h de antecedência.
 Check-in 15 minutos antes no Discord oficial.
@@ -1432,7 +1636,7 @@ ID da guilda: #${String(site.guildId || DEFAULT_SITE.guildId).replace(/^#/, '')}
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
       anchor.href = url;
-      anchor.download = 'regulamento-asteryn-x3.txt';
+      anchor.download = 'regulamento-asteryn.txt';
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
@@ -1531,6 +1735,7 @@ ID da guilda: #${String(site.guildId || DEFAULT_SITE.guildId).replace(/^#/, '')}
       const opener = event.target.closest('[data-open]');
       if (opener) {
         event.preventDefault();
+        if ((opener.dataset.open === 'editorModal' || opener.dataset.open === 'organizerModal') && hooks().guard && !hooks().guard()) return;
         if (opener.dataset.open === 'editorModal') {
           openEditor(opener.dataset.editorTabTarget || 'guild');
         } else {
@@ -1915,6 +2120,7 @@ ID da guilda: #${String(site.guildId || DEFAULT_SITE.guildId).replace(/^#/, '')}
     initChallengeForm();
     initOrganizer();
     initEditor();
+    initPublish();
     initJoinForm();
     initRulesDownload();
     initNavigation();
@@ -1930,9 +2136,26 @@ ID da guilda: #${String(site.guildId || DEFAULT_SITE.guildId).replace(/^#/, '')}
     initEmblemBurst();
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init, { once: true });
-  } else {
+  const api = {
+    toast,
+    openModal,
+    closeModal: (id) => closeModal(document.getElementById(id)),
+    getRemote: () => remote,
+    setRemote: (value) => { remote = objOr(value); },
+    setCounts: (value) => { cloudCounts = objOr(value); },
+    renderScrims: () => renderScrims(),
+    openSignup: (id) => openSignup(id),
+    scrimTitle: (id) => (getScrims().find((scrim) => scrim.id === id) || {}).title || 'Evento removido',
+    celebrate
+  };
+
+  const start = async () => {
+    await loadRemoteConfig();
+    if (hooks().beforeInit) {
+      try { await hooks().beforeInit(api); } catch (error) { /* segue sem a nuvem */ }
+    }
     init();
-  }
+  };
+  if (document.readyState === 'complete') start();
+  else document.addEventListener('DOMContentLoaded', start, { once: true });
 })();

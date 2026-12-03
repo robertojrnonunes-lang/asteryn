@@ -160,7 +160,124 @@
     });
   }
 
+  /* 7. Abertura da marca (1x por sessão) */
+  function initIntro() {
+    if (reduce) return;
+    try {
+      if (sessionStorage.getItem('asteryn.intro')) return;
+      sessionStorage.setItem('asteryn.intro', '1');
+    } catch (e) { /* segue */ }
+    const el = document.createElement('div');
+    el.className = 'fx-intro';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<div class="fx-intro-inner"><img src="assets/img/logo.svg" alt=""><span>ΛSTΞRYN</span><i></i></div>';
+    document.body.appendChild(el);
+    window.setTimeout(() => el.remove(), 1700);
+  }
+
+  /* 8. Luzes de fundo com parallax */
+  function initOrbs() {
+    if (reduce) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'fx-orbs';
+    wrap.setAttribute('aria-hidden', 'true');
+    wrap.innerHTML = '<i class="o1"></i><i class="o2"></i><i class="o3"></i>';
+    document.body.prepend(wrap);
+    let busy = false;
+    window.addEventListener('scroll', () => {
+      if (busy) return;
+      busy = true;
+      requestAnimationFrame(() => { wrap.style.setProperty('--sy', `${(window.scrollY * -0.12).toFixed(1)}px`); busy = false; });
+    }, { passive: true });
+  }
+
+  /* 9. Faixa animada acelera conforme a rolagem */
+  function initMarqueeSpeed() {
+    if (reduce) return;
+    const track = $('.marquee-track');
+    if (!track || !track.getAnimations) return;
+    let last = window.scrollY, rate = 1, raf = null;
+    const loop = () => {
+      const anim = track.getAnimations()[0];
+      rate += (1 - rate) * 0.06;
+      if (anim) anim.playbackRate = rate;
+      if (rate > 1.01) raf = requestAnimationFrame(loop);
+      else { if (anim) anim.playbackRate = 1; raf = null; }
+    };
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      rate = Math.max(rate, 1 + Math.min(6, Math.abs(y - last) / 6));
+      last = y;
+      if (!raf) raf = requestAnimationFrame(loop);
+    }, { passive: true });
+  }
+
+  /* 10. Faíscas seguindo o mouse (só desktop) */
+  function initSparks() {
+    if (reduce || !finePointer) return;
+    const canvas = document.createElement('canvas');
+    canvas.className = 'fx-sparks';
+    canvas.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    const parts = [];
+    let w = 0, h = 0, running = false, lx = 0, ly = 0;
+    const size = () => {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      w = window.innerWidth; h = window.innerHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    size();
+    window.addEventListener('resize', size);
+    const tick = () => {
+      ctx.clearRect(0, 0, w, h);
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i];
+        p.x += p.vx; p.y += p.vy; p.life -= 0.03;
+        if (p.life <= 0) { parts.splice(i, 1); continue; }
+        ctx.globalAlpha = p.life * 0.8;
+        ctx.fillStyle = '#7FE3FF';
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      if (parts.length) requestAnimationFrame(tick); else running = false;
+    };
+    window.addEventListener('pointermove', (e) => {
+      const moved = Math.hypot(e.clientX - lx, e.clientY - ly);
+      lx = e.clientX; ly = e.clientY;
+      if (moved < 6) return;
+      for (let i = 0; i < 2; i++) {
+        parts.push({ x: lx, y: ly, vx: (Math.random() - 0.5) * 1.2, vy: (Math.random() - 0.5) * 1.2 - 0.3, life: 1, s: 1 + Math.random() * 2 });
+      }
+      if (parts.length > 60) parts.splice(0, parts.length - 60);
+      if (!running) { running = true; requestAnimationFrame(tick); }
+    }, { passive: true });
+  }
+
+  /* 11. Contagem regressiva: dígito "vira" ao mudar */
+  function initClockTick() {
+    const box = $('#nextEvent');
+    if (!box || reduce) return;
+    new MutationObserver((list) => {
+      list.forEach((m) => {
+        const el = m.target.nodeType === 3 ? m.target.parentElement : m.target;
+        if (!el || !el.matches || !el.matches('.next-clock b')) return;
+        if (el.dataset.v === el.textContent) return;
+        el.dataset.v = el.textContent;
+        el.classList.remove('fx-tick');
+        void el.offsetWidth;
+        el.classList.add('fx-tick');
+      });
+    }).observe(box, { characterData: true, subtree: true, childList: true });
+  }
+
   function init() {
+    initIntro();
+    initOrbs();
+    initMarqueeSpeed();
+    initSparks();
+    initClockTick();
     initRotator();
     initSplitHeadings();
     initMagnetic();

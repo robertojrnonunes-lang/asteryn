@@ -341,3 +341,21 @@ Feito para a **ΛSTΞRYN** — disciplina, estratégia, booyah. 💙
 4. Em ~1 minuto o site fica em `https://SEU-USUARIO.github.io/asteryn/`.
 
 Importante: os dados editados (elenco, contatos etc.) ficam no `localStorage` de **cada navegador**. Para o site público mostrar os dados da sua guilda para todo mundo, edite os valores padrão em `assets/js/app.js` (`DEFAULT_SITE`, `DEFAULT_ROSTER`, `DEFAULT_SCRIMS`) antes de publicar.
+
+## Editar na hora e publicar para todos
+
+1. Abra o site → **Editar site**, faça as alterações e clique em **Salvar alterações**.
+2. Na aba **Publicar**, informe o repositório (`usuario/nome`) e o token do GitHub (passo a passo na própria aba).
+3. Clique em **Publicar agora**. Os dados são gravados em `data/config.json` no repositório e o site de todos atualiza em ~1 minuto.
+
+Sem token? Use **Baixar config.json** e envie o arquivo para uma pasta `data/` no repositório.
+
+Limitação: inscrições, desafios e candidaturas enviados por visitantes ficam só no navegador de quem enviou (não chegam até você). Para recebê-los é preciso um serviço externo (ex.: formulário com webhook do Discord).
+
+## Contas, times e painel de ADM (opcional)
+
+Veja `SETUP-SUPABASE.md`. Com o Supabase configurado em `assets/js/config.js`, o site ganha login de capitães, membros e ADMs, times com código de convite, inscrições guardadas no banco e aprovação pelo painel. Sem configurar, o site continua no modo local.
+
+## Modos de jogo
+
+A agenda tem filtros por modo (X3, X4, 2v2, Campeonatos, Treinos) e por tipo (internos/externos). Ao criar um evento no modo organizador, escolha o modo e o formato da série (Bo1 a Bo7).
