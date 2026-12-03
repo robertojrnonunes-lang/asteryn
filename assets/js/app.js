@@ -98,7 +98,7 @@
       slots: 8, filled: 6, status: 'open', prize: '200 diamantes'
     },
     {
-      id: 's2', type: 'external', category: 'x3', title: 'X3 vs NOVA Esports', opponent: 'NOVA',
+      id: 's2', type: 'external', category: 'v4', title: '4v4 vs NOVA Esports', opponent: 'NOVA',
       date: '2026-12-06', time: '21:00', map: 'Purgatório', format: '4v4 · MD5',
       slots: 2, filled: 2, status: 'confirmed', prize: 'Série oficial'
     },
@@ -108,7 +108,7 @@
       slots: 8, filled: 4, status: 'open', prize: 'Treino livre'
     },
     {
-      id: 's3', type: 'internal', category: 'x4', title: 'Scrim X4 · Grupo A',
+      id: 's3', type: 'internal', category: 'v4', title: 'Scrim 4v4 · Grupo A',
       date: '2026-12-09', time: '22:00', map: 'Kalahari', format: '4v4 · MD3',
       slots: 8, filled: 3, status: 'open', prize: 'Treino oficial'
     },
@@ -118,7 +118,7 @@
       slots: 2, filled: 1, status: 'open', prize: 'Treino fechado'
     },
     {
-      id: 's4', type: 'external', category: 'x3', title: 'X3 vs VULCAN', opponent: 'VULCAN',
+      id: 's4', type: 'external', category: 'v4', title: '4v4 vs VULCAN', opponent: 'VULCAN',
       date: '2026-12-12', time: '20:30', map: 'Bermuda', format: '4v4 · MD3',
       slots: 2, filled: 1, status: 'open', prize: 'A confirmar'
     },
@@ -128,7 +128,7 @@
       slots: 4, filled: 2, status: 'open', prize: '500 diamantes'
     },
     {
-      id: 's6', type: 'external', category: 'duo', title: '2v2 vs PHANTOM', opponent: 'PHANTOM',
+      id: 's6', type: 'external', category: 'v4', title: '4v4 vs PHANTOM', opponent: 'PHANTOM',
       date: '2026-12-18', time: '21:00', map: 'Nexterra', format: '4v4 · MD5',
       slots: 2, filled: 2, status: 'confirmed', prize: 'Scrim fechado'
     }
@@ -145,7 +145,7 @@
     trainingHours: 'Livre o dia todo',
     trainingTypes: 'Internos e externos',
     language: 'PT-BR',
-    focus: '4v4 · X3 · X4 · 2v2 · X-Treino · Campeonatos',
+    focus: '4v4 · X-Treino · Campeonatos',
     founder: 'Kael',
     founderRole: 'Fundador & Líder',
     wins: '312',
@@ -607,7 +607,7 @@
     }
 
     return `
-      <article class="scrim-card" data-type="${scrim.type}" data-category="${mode}" data-tilt style="--d:${Math.min(index, 8) * 0.04}s">
+      <article class="scrim-card" data-id="${esc(scrim.id)}" data-date="${esc(scrim.date)}" data-time="${esc(scrim.time)}" data-type="${scrim.type}" data-category="${mode}" data-tilt style="--d:${Math.min(index, 8) * 0.04}s">
         <div class="scrim-top">
           <div class="scrim-badges">
             <span class="badge badge--${scrim.type}">${isExternal ? 'Externo' : 'Interno'}</span>
