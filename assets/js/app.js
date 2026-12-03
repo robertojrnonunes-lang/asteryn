@@ -1602,8 +1602,7 @@
   const buildRules = () => {
     const site = getSite();
     const c = contactInfo(site);
-    return `ΛSTΞRYN — REGRAS OFICIAIS 4V4 (v2026.1)
-Válidas também para X1, X2 (2v2), X3 e X4.
+    return `ΛSTΞRYN — REGRAS OFICIAIS (v2026.1)
 Atualizado em 03/12/2026
 
 ARMAMENTO
