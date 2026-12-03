@@ -94,12 +94,12 @@
   const DEFAULT_SCRIMS = [
     {
       id: 's1', type: 'internal', category: 'camp', title: 'Copa Interna · Quartas',
-      date: '2026-12-04', time: '20:00', map: 'Bermuda', format: '4v4 · Bo3',
+      date: '2026-12-04', time: '20:00', map: 'Bermuda', format: '4v4 · MD3',
       slots: 8, filled: 6, status: 'open', prize: '200 diamantes'
     },
     {
       id: 's2', type: 'external', category: 'x3', title: 'X3 vs NOVA Esports', opponent: 'NOVA',
-      date: '2026-12-06', time: '21:00', map: 'Purgatório', format: '4v4 · Bo5',
+      date: '2026-12-06', time: '21:00', map: 'Purgatório', format: '4v4 · MD5',
       slots: 2, filled: 2, status: 'confirmed', prize: 'Série oficial'
     },
     {
@@ -109,7 +109,7 @@
     },
     {
       id: 's3', type: 'internal', category: 'x4', title: 'Scrim X4 · Grupo A',
-      date: '2026-12-09', time: '22:00', map: 'Kalahari', format: '4v4 · Bo3',
+      date: '2026-12-09', time: '22:00', map: 'Kalahari', format: '4v4 · MD3',
       slots: 8, filled: 3, status: 'open', prize: 'Treino oficial'
     },
     {
@@ -119,17 +119,17 @@
     },
     {
       id: 's4', type: 'external', category: 'x3', title: 'X3 vs VULCAN', opponent: 'VULCAN',
-      date: '2026-12-12', time: '20:30', map: 'Bermuda', format: '4v4 · Bo3',
+      date: '2026-12-12', time: '20:30', map: 'Bermuda', format: '4v4 · MD3',
       slots: 2, filled: 1, status: 'open', prize: 'A confirmar'
     },
     {
       id: 's5', type: 'internal', category: 'camp', title: 'Copa Interna · Semifinais',
-      date: '2026-12-14', time: '20:00', map: 'Alcatraz', format: '4v4 · Bo5',
+      date: '2026-12-14', time: '20:00', map: 'Alcatraz', format: '4v4 · MD5',
       slots: 4, filled: 2, status: 'open', prize: '500 diamantes'
     },
     {
       id: 's6', type: 'external', category: 'duo', title: '2v2 vs PHANTOM', opponent: 'PHANTOM',
-      date: '2026-12-18', time: '21:00', map: 'Nexterra', format: '4v4 · Bo5',
+      date: '2026-12-18', time: '21:00', map: 'Nexterra', format: '4v4 · MD5',
       slots: 2, filled: 2, status: 'confirmed', prize: 'Scrim fechado'
     }
   ];
@@ -145,9 +145,9 @@
     trainingHours: 'Livre o dia todo',
     trainingTypes: 'Internos e externos',
     language: 'PT-BR',
-    focus: 'X3 · X4 · 2v2 · Campeonatos',
+    focus: '4v4 · X3 · X4 · 2v2 · X-Treino · Campeonatos',
     founder: 'Kael',
-    founderRole: 'Fundador & IGL',
+    founderRole: 'Fundador & Líder',
     wins: '312',
     winRate: '87',
     titles: '19',
@@ -159,7 +159,7 @@
 
   const DEFAULT_ROSTER = [
     {
-      id: 'p1', name: 'VØRTEX', tag: '#A1', role: 'rusher', status: 'on', color: 1,
+      id: 'p1', name: 'VØRTEX', tag: '#A1', role: 'rush', status: 'on', color: 1,
       stats: [{ value: '2.48', label: 'K/D' }, { value: '74%', label: 'Win' }, { value: '18', label: 'MVP' }]
     },
     {
@@ -167,15 +167,15 @@
       stats: [{ value: '2.31', label: 'K/D' }, { value: '71%', label: 'Win' }, { value: '15', label: 'MVP' }]
     },
     {
-      id: 'p3', name: 'Kael', tag: '#A0', role: 'igl', status: 'on', color: 3,
+      id: 'p3', name: 'Kael', tag: '#A0', role: 'suporte', status: 'on', color: 3,
       stats: [{ value: '1.92', label: 'K/D' }, { value: '78%', label: 'Win' }, { value: '22', label: 'MVP' }]
     },
     {
-      id: 'p4', name: 'Raven', tag: '#A3', role: 'suporte', status: 'on', color: 4,
+      id: 'p4', name: 'Raven', tag: '#A3', role: 'fugaz', status: 'on', color: 4,
       stats: [{ value: '1.74', label: 'K/D' }, { value: '69%', label: 'Win' }, { value: '11', label: 'MVP' }]
     },
     {
-      id: 'p5', name: 'Zephyr', tag: '#A9', role: 'rusher', status: 'away', color: 5,
+      id: 'p5', name: 'Zephyr', tag: '#A9', role: 'granadeiro', status: 'away', color: 5,
       stats: [{ value: '2.12', label: 'K/D' }, { value: '66%', label: 'Win' }, { value: '9', label: 'MVP' }]
     },
     {
@@ -183,12 +183,16 @@
       stats: [{ value: '2.05', label: 'K/D' }, { value: '64%', label: 'Win' }, { value: '8', label: 'MVP' }]
     },
     {
-      id: 'p7', name: 'Luna', tag: '#A6', role: 'suporte', status: 'on', color: 7,
+      id: 'p7', name: 'Luna', tag: '#A6', role: 'cura', status: 'on', color: 7,
       stats: [{ value: '1.68', label: 'K/D' }, { value: '72%', label: 'Win' }, { value: '13', label: 'MVP' }]
     },
     {
       id: 'p8', name: 'Atlas', tag: '#C1', role: 'coach', status: 'staff', color: 8,
       stats: [{ value: '4', label: 'Títulos' }, { value: '6', label: 'Temp.' }, { value: '100%', label: 'Pres.' }]
+    },
+    {
+      id: 'p9', name: 'Aster', tag: '#ADM', role: 'adm', status: 'staff', color: 1,
+      stats: [{ value: '37', label: 'Membros' }, { value: '19', label: 'Títulos' }, { value: '100%', label: 'Pres.' }]
     }
   ];
 
@@ -199,9 +203,18 @@
     { id: 'r4', date: '2026-11-21', a: 'ΛSTΞRYN', b: 'PHANTOM', sa: 3, sb: 2, mvp: 'Kael' }
   ];
 
-  const MODES = { x3: 'X3', x4: 'X4', duo: '2v2', camp: 'Campeonato', training: 'Treino' };
+  const MODES = { v4: '4v4', x1: 'X1', x3: 'X3', x4: 'X4', duo: '2v2', camp: 'Campeonato', training: 'X-Treino' };
 
-  const ROLES = { igl: 'IGL', rusher: 'Rusher', suporte: 'Suporte', sniper: 'Sniper', coach: 'Coach' };
+  /* Jogadores (quem joga) e Staff (quem organiza e telar as partidas) */
+  const PLAYER_ROLES = {
+    rush: 'Rush', granadeiro: 'Granadeiro', suporte: 'Suporte', sniper: 'Sniper',
+    cura: 'Cura', fugaz: 'Fugaz'
+  };
+  const STAFF_ROLE_LABELS = { adm: 'ADM', coach: 'Coach (tela as partidas)' };
+  const ROLES = { ...PLAYER_ROLES, adm: 'ADM', coach: 'Coach' };
+  const STAFF_ROLES = Object.keys(STAFF_ROLE_LABELS);
+  const LEGACY_ROLES = { rusher: 'rush', igl: 'suporte' };
+  const roleKey = (role) => (ROLES[role] ? role : (LEGACY_ROLES[role] || 'rush'));
   const STATUSES = { on: 'ON', away: 'AUS', staff: 'STAFF' };
 
   const objOr = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? value : {});
@@ -307,7 +320,7 @@
   let rosterFilter = 'all';
 
   function memberCard(player, index) {
-    const role = ROLES[player.role] ? player.role : 'rusher';
+    const role = roleKey(player.role);
     const status = STATUSES[player.status] ? player.status : 'on';
     const color = Math.min(8, Math.max(1, Number(player.color) || ((index % 8) + 1)));
     const stats = Array.isArray(player.stats) ? player.stats : [];
@@ -341,7 +354,8 @@
 
   function applyRosterFilter() {
     $$('#rosterGrid .member-card').forEach((card) => {
-      card.classList.toggle('is-hidden', rosterFilter !== 'all' && card.dataset.role !== rosterFilter);
+      const matches = rosterFilter === 'all' || (rosterFilter === 'staff' ? STAFF_ROLES.includes(card.dataset.role) : card.dataset.role === rosterFilter);
+      card.classList.toggle('is-hidden', !matches);
     });
   }
 
@@ -368,7 +382,7 @@
 
   function rankingPlayers() {
     return getRoster()
-      .filter((player) => player.role !== 'coach' && String(player.name || '').trim())
+      .filter((player) => !STAFF_ROLES.includes(player.role) && String(player.name || '').trim())
       .map((player) => {
         const kd = parseStat(player.stats?.[0]?.value);
         const win = parseStat(player.stats?.[1]?.value);
@@ -411,7 +425,7 @@
       const player = list[index];
       const rank = index + 1;
       const color = Math.min(8, Math.max(1, Number(player.color) || rank));
-      const role = ROLES[player.role] ? player.role : 'rusher';
+      const role = roleKey(player.role);
       const delay = rank === 1 ? '0s' : rank === 2 ? '.02s' : '.04s';
       return `
         <article class="podium-card podium-card--${rank} reveal" style="--d:${delay}">
@@ -428,7 +442,7 @@
     body.innerHTML = list.map((player, index) => {
       const rank = index + 1;
       const color = Math.min(8, Math.max(1, Number(player.color) || rank));
-      const role = ROLES[player.role] ? player.role : 'rusher';
+      const role = roleKey(player.role);
       return `
         <tr>
           <td><span class="rank-badge${rank <= 3 ? ` rank-badge--${rank}` : ''}">${rank}</span></td>
@@ -1132,7 +1146,7 @@
     }
 
     list.innerHTML = editorRoster.map((player) => {
-      const role = ROLES[player.role] ? player.role : 'rusher';
+      const role = roleKey(player.role);
       const status = STATUSES[player.status] ? player.status : 'on';
       const color = Math.min(8, Math.max(1, Number(player.color) || 1));
 
@@ -1160,7 +1174,12 @@
             <div class="field">
               <label>Função</label>
               <select data-field="role">
-                ${Object.entries(ROLES).map(([value, label]) => `<option value="${value}"${role === value ? ' selected' : ''}>${label}</option>`).join('')}
+                <optgroup label="Jogadores">
+                  ${Object.entries(PLAYER_ROLES).map(([value, label]) => `<option value="${value}"${role === value ? ' selected' : ''}>${label}</option>`).join('')}
+                </optgroup>
+                <optgroup label="Staff (não joga)">
+                  ${Object.entries(STAFF_ROLE_LABELS).map(([value, label]) => `<option value="${value}"${role === value ? ' selected' : ''}>${label}</option>`).join('')}
+                </optgroup>
               </select>
             </div>
             <div class="field">
@@ -1204,7 +1223,7 @@
       }
       if (field === 'role' || field === 'status') {
         const sub = card.querySelector('[data-player-sub]');
-        if (sub) sub.textContent = `${ROLES[player.role] || 'Rusher'} · ${STATUSES[player.status] || 'ON'}`;
+        if (sub) sub.textContent = `${ROLES[roleKey(player.role)]} · ${STATUSES[player.status] || 'ON'}`;
       }
       return;
     }
@@ -1273,7 +1292,7 @@
         id: player.id || `p${Date.now()}${index}`,
         name: String(player.name || '').trim(),
         tag: tag ? (tag.startsWith('#') ? tag : `#${tag}`) : '#A0',
-        role: ROLES[player.role] ? player.role : 'rusher',
+        role: roleKey(player.role),
         status: STATUSES[player.status] ? player.status : 'on',
         color: Math.min(8, Math.max(1, Number(player.color) || ((index % 8) + 1))),
         stats: [0, 1, 2].map((statIndex) => ({
@@ -1484,7 +1503,7 @@
           id: `p${Date.now()}`,
           name: '',
           tag: '#A0',
-          role: 'rusher',
+          role: 'rush',
           status: 'on',
           color: (editorRoster.length % 8) + 1,
           stats: [
@@ -1583,42 +1602,29 @@
   const buildRules = () => {
     const site = getSite();
     const c = contactInfo(site);
-    return `ΛSTΞRYN — REGULAMENTO — X3, X4, 2V2 E CAMPEONATOS (v2026.1)
-Atualizado em 01/12/2026
+    return `ΛSTΞRYN — REGRAS OFICIAIS 4V4 (v2026.1)
+Válidas também para X1, X2 (2v2), X3 e X4.
+Atualizado em 03/12/2026
 
-1. FORMATO
-Sala personalizada, jogadores por time conforme o modo (X3, X4 ou 2v2; 1 reserva permitido), rounds de eliminação.
-Série Bo3 (melhor de 3) ou Bo5 (melhor de 5), definida no agendamento.
-Mapa e horário confirmados com 24h de antecedência.
-Check-in 15 minutos antes no Discord oficial.
+ARMAMENTO
+- Desert: permitida apenas no 1º round
+- UMP e XM8: liberadas a partir do 2º round
+- M1014 (se o criador quiser colocar): se valer peito, apenas 1 por time; se for só capa, está liberada
 
-2. PONTUAÇÃO E VITÓRIA
-Cada round vale 1 ponto.
-Vence o time que fechar 2 rounds (Bo3) ou 3 rounds (Bo5).
-Empate técnico vai para round extra.
-Abates não somam pontos: o objetivo é fechar o round com o time vivo.
+PERSONAGENS (EQUIPE)
+- Permitidos: Alok, Moco, Kelly, Maxim, Dboas e Leon
 
-3. CHECK-IN E ATRASOS
-Tolerância de 10 minutos após o horário marcado.
-Após a tolerância, W.O. e vitória do time presente.
-Reagendamento com 12h de antecedência, no máximo uma vez por série.
+PETS
+- Todos são permitidos, exceto o Drakinho
 
-4. CONDUTA E FAIR PLAY
-Proibido toxicidade, spam, discriminação e provocação excessiva.
-Comunicação oficial apenas nos canais da organização.
-Punições: advertência, perda de round ou banimento da temporada.
+PROIBIDO
+- Subir nas casas ou em telhados
+- Segurar dedo de M1014
 
-5. ANTI-CHEAT E DISPOSITIVOS
-Emulador proibido em X3 mobile.
-Gravação de tela obrigatória para o capitão em todas as séries.
-Suspeita fundamentada gera análise de VOD.
-Cheat, hack ou software externo: banimento imediato e permanente.
-
-6. SUBSTITUIÇÕES E DESCONEXÕES
-Uma substituição por série, avisada antes do check-in.
-Queda de jogador: o round continua.
-Cada time tem direito a uma pausa de até 5 minutos.
-Queda do servidor reinicia o round.
+PERMITIDO
+- Skipping de gelo
+- Subir em contenders
+- Pegar pé nas escadas (subir na ponta e pular)
 
 CONTATO OFICIAL
 Discord: ${c.labels.discordLabel}
@@ -1899,10 +1905,28 @@ ID da guilda: #${String(site.guildId || DEFAULT_SITE.guildId).replace(/^#/, '')}
     if (!canvas || reduceMotion) return;
     const context = canvas.getContext('2d');
     if (!context) return;
+    const hero = $('#inicio') || canvas.parentElement;
 
     let width = 0;
     let height = 0;
     let particles = [];
+    let running = true;
+    const pointer = { x: -9999, y: -9999, on: false, power: 0 };
+    const REACH = 170;
+
+    const spawn = (x, y, burst) => {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = burst ? Math.random() * 3 + 1.2 : (Math.random() - 0.5) * 0.3;
+      return {
+        x: x ?? Math.random() * width,
+        y: y ?? Math.random() * height,
+        vx: burst ? Math.cos(angle) * speed : (Math.random() - 0.5) * 0.3,
+        vy: burst ? Math.sin(angle) * speed : (Math.random() - 0.5) * 0.3,
+        r: Math.random() * 1.6 + 0.6,
+        a: Math.random() * 0.4 + 0.2,
+        life: burst ? 1 : 0
+      };
+    };
 
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1911,46 +1935,104 @@ ID da guilda: #${String(site.guildId || DEFAULT_SITE.guildId).replace(/^#/, '')}
       canvas.width = Math.max(1, Math.floor(width * dpr));
       canvas.height = Math.max(1, Math.floor(height * dpr));
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.min(64, Math.max(24, Math.floor((width * height) / 24000)));
-      particles = Array.from({ length: count }, () => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.22,
-        vy: (Math.random() - 0.5) * 0.22,
-        r: Math.random() * 1.5 + 0.5,
-        a: Math.random() * 0.4 + 0.15
-      }));
+      const count = Math.min(90, Math.max(32, Math.floor((width * height) / 18000)));
+      particles = Array.from({ length: count }, () => spawn());
+    }
+
+    function setPointer(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = clientX - rect.left;
+      pointer.y = clientY - rect.top;
+      pointer.on = true;
+    }
+    function leave() { pointer.on = false; }
+    function burst(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      for (let i = 0; i < 14; i += 1) particles.push(spawn(x, y, true));
+      /* onda de choque: empurra quem está perto */
+      particles.forEach((q) => {
+        const dx = q.x - x; const dy = q.y - y;
+        const d = Math.hypot(dx, dy) || 1;
+        if (d < 260) { const f = (1 - d / 260) * 5; q.vx += (dx / d) * f; q.vy += (dy / d) * f; }
+      });
+    }
+
+    hero.addEventListener('pointermove', (e) => setPointer(e.clientX, e.clientY));
+    hero.addEventListener('pointerleave', leave);
+    hero.addEventListener('pointerdown', (e) => { setPointer(e.clientX, e.clientY); burst(e.clientX, e.clientY); });
+    hero.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') window.setTimeout(leave, 600); });
+    hero.addEventListener('touchmove', (e) => { const t = e.touches[0]; if (t) setPointer(t.clientX, t.clientY); }, { passive: true });
+    hero.addEventListener('touchend', () => window.setTimeout(leave, 600), { passive: true });
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        const visible = entries[0].isIntersecting;
+        if (visible && !running) { running = true; draw(); }
+        running = visible;
+      }, { threshold: 0 }).observe(hero);
     }
 
     function draw() {
+      if (!running) return;
       context.clearRect(0, 0, width, height);
+      pointer.power += ((pointer.on ? 1 : 0) - pointer.power) * 0.08;
 
-      particles.forEach((particle) => {
-        particle.x += particle.vx;
-        particle.y += particle.vy;
-        if (particle.x < -12) particle.x = width + 12;
-        if (particle.x > width + 12) particle.x = -12;
-        if (particle.y < -12) particle.y = height + 12;
-        if (particle.y > height + 12) particle.y = -12;
+      for (let i = particles.length - 1; i >= 0; i -= 1) {
+        const q = particles[i];
+        if (q.life) { q.life -= 0.012; if (q.life <= 0) { particles.splice(i, 1); continue; } }
 
+        /* o mouse/dedo atrai suavemente e faz as partículas girarem em volta */
+        if (pointer.power > 0.02) {
+          const dx = pointer.x - q.x;
+          const dy = pointer.y - q.y;
+          const d = Math.hypot(dx, dy);
+          if (d < REACH && d > 1) {
+            const k = (1 - d / REACH) * pointer.power;
+            q.vx += (dx / d) * k * 0.06 + (-dy / d) * k * 0.09;
+            q.vy += (dy / d) * k * 0.06 + (dx / d) * k * 0.09;
+          }
+        }
+        q.vx *= 0.985; q.vy *= 0.985;
+        const sp = Math.hypot(q.vx, q.vy);
+        if (sp < 0.12) { q.vx += (Math.random() - 0.5) * 0.02; q.vy += (Math.random() - 0.5) * 0.02; }
+        if (sp > 3.2) { q.vx *= 3.2 / sp; q.vy *= 3.2 / sp; }
+        q.x += q.vx; q.y += q.vy;
+        if (q.x < -12) q.x = width + 12;
+        if (q.x > width + 12) q.x = -12;
+        if (q.y < -12) q.y = height + 12;
+        if (q.y > height + 12) q.y = -12;
+
+        const near = pointer.power > 0.02 ? Math.max(0, 1 - Math.hypot(pointer.x - q.x, pointer.y - q.y) / REACH) * pointer.power : 0;
         context.beginPath();
-        context.arc(particle.x, particle.y, particle.r, 0, Math.PI * 2);
-        context.fillStyle = `rgba(127, 227, 255, ${particle.a})`;
+        context.arc(q.x, q.y, q.r + near * 2.2, 0, Math.PI * 2);
+        context.fillStyle = `rgba(${127 + near * 90}, 227, 255, ${Math.min(1, q.a + near * 0.6) * (q.life ? q.life : 1)})`;
         context.fill();
-      });
+      }
 
       for (let i = 0; i < particles.length; i += 1) {
         for (let j = i + 1; j < particles.length; j += 1) {
           const a = particles[i];
           const b = particles[j];
-          const dx = a.x - b.x;
-          const dy = a.y - b.y;
-          const distance = Math.hypot(dx, dy);
-          if (distance < 108) {
+          const distance = Math.hypot(a.x - b.x, a.y - b.y);
+          if (distance < 118) {
             context.beginPath();
             context.moveTo(a.x, a.y);
             context.lineTo(b.x, b.y);
-            context.strokeStyle = `rgba(46, 139, 255, ${0.11 * (1 - distance / 108)})`;
+            context.strokeStyle = `rgba(46, 139, 255, ${0.13 * (1 - distance / 118)})`;
+            context.lineWidth = 1;
+            context.stroke();
+          }
+        }
+        if (pointer.power > 0.02) {
+          const a = particles[i];
+          const d = Math.hypot(a.x - pointer.x, a.y - pointer.y);
+          if (d < REACH) {
+            context.beginPath();
+            context.moveTo(a.x, a.y);
+            context.lineTo(pointer.x, pointer.y);
+            context.strokeStyle = `rgba(127, 227, 255, ${0.5 * (1 - d / REACH) * pointer.power})`;
             context.lineWidth = 1;
             context.stroke();
           }
