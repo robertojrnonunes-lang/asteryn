@@ -1,6 +1,4 @@
-// Preencha depois de criar o projeto no Supabase (veja SETUP-SUPABASE.md).
-// Deixe vazio para o site funcionar só no modo local.
 window.ASTERYN_CONFIG = {
-  supabaseUrl: '',      // ex.: https://abcdxyz.supabase.co
-  supabaseAnonKey: ''   // chave "anon" / "publishable" (NUNCA a service_role)
+  supabaseUrl: 'https://lychwkvxsjcxdddqxeaq.supabase.co',
+  supabaseAnonKey: 'sb_publishable_sb_publishable_2_Pve7gkxK4loqkmRx5oFQ_Qfizltg1'
 };
